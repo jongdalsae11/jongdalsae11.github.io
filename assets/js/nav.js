@@ -6,7 +6,21 @@
      (첫 렌더에는 애니메이션을 끄기 때문에 다시 펼쳐지는 깜빡임 없음)
    ============================================================ */
 
-var SITE_NAME = '종달새 서재';
+/* 이름이 두 개입니다.
+   SITE_NAME  화면과 RSS 에 보이는 이름. build.mjs 가 이 줄을 읽어 갑니다.
+   TAB_NAME   브라우저 탭(<title>)에만 쓰는 이름. 탭을 여러 개 띄워 두면
+              누구 사이트인지가 먼저 보이는 편이 낫다고 해서 나눴습니다.  */
+var SITE_NAME = 'Jongdalsae';
+var TAB_NAME = 'Songhyun An';
+
+/* ∀N — 성 «AN» 을 LEAN 로고(L∃∀N)처럼 쓴 것. A 를 뒤집으면 «모든» 기호입니다.
+   처음에는 컴퓨터 모던으로 «AN» 을 그렸는데 그냥 머리글자로만 보였습니다.
+   AHN 도 그려 봤지만 탭 아이콘 크기에서 세 글자가 뭉갰습니다.
+   글꼴이 아니라 획으로 그린 이유: ∀ 는 글꼴마다 굵기가 제각각이라 N 과
+   맞지 않고, 글꼴이 늦게 오면 모양이 바뀝니다.
+   assets/favicon.svg 도 같은 획이니 바꿀 때는 둘을 같이 바꿀 것.        */
+var SITE_MARK = '<svg class="site-mark" viewBox="-7.5 -3.75 171 107.5" aria-hidden="true">' +
+  '<path d="M0 0L40 100L80 0M14.4 36H65.6M92 100V0L156 100V0"/></svg>';
 
 (function () {
   /* 시뮬레이션이 글 안에 끼워진 상태(?embed=1)면 껍데기를 그리지 않습니다.
@@ -105,7 +119,7 @@ var SITE_NAME = '종달새 서재';
      대문자 눈썹이 «흔한 템플릿» 인상을 만든다는 말을 들어서 (5단계).
      «새로 쓰기» 는 손님에게 필요 없는 단추라 트리 맨 아래로 내렸습니다. */
   var html = '<div class="site-id"><a class="plain" href="' + ROOT + '/index.html">' +
-             '<span class="site-name">' + SITE_NAME + '</span></a></div>' +
+             SITE_MARK + '<span class="site-name">' + SITE_NAME + '</span></a></div>' +
              '<button class="nav-search" type="button" id="open-search">' +
              '<span>검색</span><kbd>Ctrl K</kbd></button>' +
              '<ul class="tree">';

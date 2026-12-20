@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="3" fill="#0a0a14" stroke="#3a3a52" stroke-width="2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13 -41 182 182">
+<!-- nav.js 의 SITE_MARK 와 같은 획. 16px 에서는 가는 획이 사라져서 더 굵게 긋고,
+     탭 띠가 밝을 수도 어두울 수도 있어 바탕 없이 글자색만 바꿉니다. -->
+<style>path{fill:none;stroke:#1a1a1a;stroke-width:12;stroke-miterlimit:10}@media (prefers-color-scheme:dark){path{stroke:#f0ece2}}</style>
+<path d="M0 0L40 100L80 0M14.4 36H65.6M92 100V0L156 100V0"/></svg>

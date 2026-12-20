@@ -726,8 +726,9 @@ figcaption .fig-no {
 .page--home { max-width: 640px; }
 .home-head { margin: 24px 0 0; }
 .home-head h1 {
-  font-family: var(--serif);
-  font-weight: 600;
+  font-family: 'Site CM', var(--serif);
+  font-weight: 400;
+  letter-spacing: 0;
   font-size: 2.1rem;
   line-height: 1.25;
   margin: 0 0 0.45em;
@@ -773,7 +774,7 @@ figcaption .fig-no {
 
 .home-pins { margin-top: 40px; }
 .home-pin { display: flex; gap: 0.8em; align-items: baseline; }
-.home-pin-k { color: var(--mark); font-size: 0.8rem; flex: none; }
+.home-pin-k { color: var(--faint); font-size: 0.8rem; flex: none; }
 .home-pin:hover .home-t,
 .home-row:hover .home-t { color: var(--point); }
 

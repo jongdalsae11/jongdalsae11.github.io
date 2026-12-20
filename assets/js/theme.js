@@ -1,17 +1,17 @@
 /* ============================================================
-   theme.js — 밝게(종이) / 먹 전환
+   theme.js — 먹(기본) / 밝게(흰색) 전환
 
    ★ 반드시 <head> 안에서, defer 없이 불러옵니다.
      본문이 그려지기 «전에» <html data-theme> 를 세워야 합니다.
-     다른 스크립트처럼 맨 아래에 두면, 먹으로 골라 둔 사람에게도
-     첫 순간 종이색이 번쩍 지나갑니다.
+     다른 스크립트처럼 맨 아래에 두면, 밝게로 골라 둔 사람에게
+     첫 순간 먹색이 번쩍 지나갑니다.
 
    두 갈래로 따로 기억합니다
-     · 사이트       — 'theme'        기본은 밝게
-     · 작성 도구    — 'theme-write'  기본은 먹
-       (작성 도구는 손님이 아니라 내가 오래 붙어 있는 작업 공간이라
-        밤에 쓰기 편한 쪽을 기본으로 둡니다. 사이트에서 밝게를 골라도
-        작성 도구까지 덩달아 밝아지지 않게 칸을 나눴습니다)
+     · 사이트       — 'theme'
+     · 작성 도구    — 'theme-write'
+       둘 다 기본은 먹입니다. 사이트는 원래 밝게가 기본이었다가 바뀌었고,
+       칸은 그대로 나눠 둡니다 — 사이트에서 밝게를 골라도 내가 오래 붙어
+       있는 작성 도구까지 덩달아 밝아지지 않게 하려는 것입니다.
      <html data-theme-scope="write"> 인 페이지가 작성 도구입니다.
 
    글에 끼운 시뮬레이션(iframe)
@@ -24,7 +24,7 @@
   var root = document.documentElement;
   var scope = root.getAttribute('data-theme-scope');
   var KEY = scope === 'write' ? 'theme-write' : 'theme';
-  var DEF = scope === 'write' ? 'dark' : 'light';
+  var DEF = 'dark';
 
   function ok(v) { return v === 'light' || v === 'dark'; }
   /* 사생활 보호 창 등에서는 localStorage 가 예외를 던집니다 */

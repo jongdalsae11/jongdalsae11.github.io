@@ -1,4 +1,4 @@
-# 종달새 서재 — 작업 안내
+# Jongdalsae — 작업 안내
 
 개인 아카이브 사이트. GitHub Pages 정적 사이트이고 런타임 빌드가 없다.
 주소는 `https://jongdalsae11.github.io`, 로컬 폴더가 곧 사이트다.
@@ -81,7 +81,7 @@
   높이는 자식이 `postMessage` 로 알려 준다 — 보낸 창(`e.source`)으로 먼저 찾고,
   안 되면 `ref` 로 찾는다.
 - 끼운 시뮬레이션은 부모의 밝기를 `?theme=` 으로 받고, 바뀌면 `postMessage` 로
-  따라간다. 안쪽 페이지는 자기가 작성 도구(먹 기본) 안인지 글(밝게 기본) 안인지
+  따라간다. 안쪽 페이지는 자기가 작성 도구 안인지 글 안인지(기억하는 칸이 다르다)
   모르기 때문에 `localStorage` 만 봐서는 안 된다.
 - `?embed=1` 이면 `window.EMBED` 가 서고 `nav.js` 가 아무것도 그리지 않는다.
   시뮬레이션 페이지를 새로 만들면 `<head>` 의 그 한 줄을 빼먹지 말 것.
@@ -90,13 +90,23 @@
 
 ### 그 밖
 
+- **디자인에서 걷어낸 것을 되살리지 않는다.** 전부 «AI 가 만든 것 같다» 는 말을
+  듣고 뺀 것들이다 — 크림색 바탕 + 테라코타, 분위기만 있는 소개 문장, 알약 태그,
+  음영 상자, 빛 번짐, 영문 대문자 눈썹, 숫자 카드. 화면에 들어갈 문장이 필요하면
+  지어내지 말고 사용자에게 받을 것.
+- **이름은 두 개다** (`nav.js` 맨 위). 화면·RSS·공유 카드는 `SITE_NAME`(Jongdalsae),
+  브라우저 탭의 `<title>` 만 `TAB_NAME`(Songhyun An). 페이지를 손으로 만들 때는
+  `<title>` 과 `og:title` 의 이름이 서로 다른 것이 맞다.
+- 로고 **∀N** 은 글꼴이 아니라 획이다(LEAN 의 L∃∀N 처럼 쓴 성 AN).
+  `nav.js` 의 `SITE_MARK` 와 `assets/favicon.svg` 두 곳에 같은 것이 있고,
+  `assets/og.png` 는 그림이다. 바꾸면 셋을 같이 바꿀 것.
 - **모든 페이지의 `<head>` 에 `theme.js` 를 CSS 보다 먼저, `defer` 없이** 둔다.
-  본문이 그려지기 전에 `<html data-theme>` 이 서야 한다. 빠뜨리면 먹으로 골라 둔
-  사람에게 종이색이 번쩍 지나간다. 새 글은 `write.js` 의 `buildPostHTML` 이
+  본문이 그려지기 전에 `<html data-theme>` 이 서야 한다. 빠뜨리면 밝게로 골라 둔
+  사람에게 먹색이 번쩍 지나간다. 새 글은 `write.js` 의 `buildPostHTML` 이
   넣어 주지만, 페이지·시뮬레이션을 손으로 만들 때는 직접 넣어야 한다.
   (작성 도구만 `<html data-theme-scope="write">` 로 따로 기억한다)
-- 색값은 `base.css` 에 **두 벌** — `:root, :root[data-theme="light"]`(종이) 와
-  `:root[data-theme="dark"]`(먹). 토큰을 새로 만들면 양쪽에 다 넣을 것.
+- 색값은 `base.css` 에 **두 벌** — `:root, :root[data-theme="dark"]`(먹, 기본) 와
+  `:root[data-theme="light"]`(흰색). 토큰을 새로 만들면 양쪽에 다 넣을 것.
   `@media print` 의 `:root` 도 `:root[data-theme]` 과 무게를 맞춰 두었다 —
   안 그러면 먹으로 보던 사람이 인쇄할 때 먹색이 종이에 찍힌다.
 - 배포는 GitHub Actions 가 **Pages 아티팩트로** 올린다. 되커밋하지 않으므로
@@ -104,7 +114,7 @@
   계속 거부됐던 적이 있다 — 되돌리지 말 것)
 - `localStorage` 키: `write-drafts`(초안 목록 — 제목·시각만) ·
   `write-draft:<id>`(초안 하나의 내용) · `write-draft-cur`(지금 열린 초안) ·
-  `tree-open` · `graph-moved` · `theme`(사이트 밝기, 기본 light) ·
+  `tree-open` · `graph-moved` · `theme`(사이트 밝기, 기본 dark) ·
   `theme-write`(작성 도구 밝기, 기본 dark — 사이트와 일부러 칸을 나눴다) ·
   `text-size`(방문자가 고른 글자 크기 s/m/l — 사이트·작성 도구 공통).
   초안을 한 칸에 몰아넣지 않은 것은 일부러다 — `save()` 가 타자 한 번마다
