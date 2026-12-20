@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-13 -41 182 182">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <!-- nav.js 의 SITE_MARK 와 같은 획. 16px 에서는 가는 획이 사라져서 더 굵게 긋고,
-     탭 띠가 밝을 수도 어두울 수도 있어 바탕 없이 글자색만 바꿉니다. -->
-<style>path{fill:none;stroke:#1a1a1a;stroke-width:12;stroke-miterlimit:10}@media (prefers-color-scheme:dark){path{stroke:#f0ece2}}</style>
-<path d="M0 0L40 100L80 0M14.4 36H65.6M92 100V0L156 100V0"/></svg>
+     탭 띠가 밝을 수도 어두울 수도 있어 바탕 없이 글자색만 바꿉니다.
+     안쪽 svg 는 넘겨 그은 획의 위아래를 자르는 틀입니다. -->
+<style>path{stroke:#1a1a1a}@media (prefers-color-scheme:dark){path{stroke:#f0ece2}}</style>
+<svg x="1" y="14" width="62" height="36" viewBox="-6.1 0 175.6 100" fill="none" stroke-width="11" stroke-miterlimit="10"><path d="M-4.8 -10L44 92L92.8 -10M22 46H66M88 -10V110M80.4 -10L171.6 110M164 110V-10"/></svg>
+</svg>

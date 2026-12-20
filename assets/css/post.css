@@ -124,6 +124,26 @@
   color: var(--note);
 }
 
+/* ── 번호 옆 쪽지 (좁은 창 + 마우스) ──────────────────
+   그림자 없이 가는 테두리만 둡니다. 배경은 본문과 한 단계만 차이 나게.  */
+.sn-pop {
+  position: absolute;
+  z-index: 60;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 40px));
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--soft);
+  overflow-wrap: break-word;
+}
+.sn-pop[hidden] { display: none; }
+.sn-pop .sn-no { font-family: var(--mono); font-size: 0.7rem; color: var(--note); margin-right: 6px; }
+.sn-pop .sn-cite { font-family: var(--mono); font-size: 0.74rem; color: var(--note); }
+
 /* ── 모바일 바텀 시트 (주석) ──────────────────────── */
 .sheet {
   position: fixed; inset: 0;
@@ -161,7 +181,7 @@
     cursor: pointer;
     border-bottom: 1px dotted var(--note);
   }
-  /* 본문 안 주석 박스는 숨기고 시트로만 표시 */
+  /* 본문 안 주석 박스는 숨기고 쪽지나 시트로만 표시 */
   .post-body .sidenote { display: none; }
 }
 
@@ -416,6 +436,7 @@ a.pn-item:hover .pn-title { color: var(--point); }
    ============================================================ */
 .post-body a.wikilink,
 .sidenote a.wikilink,
+.sn-pop a.wikilink,
 .thmbox a.wikilink {
   position: relative;
   color: var(--wiki);
@@ -431,6 +452,7 @@ a.pn-item:hover .pn-title { color: var(--point); }
    글자의 시작선과 정확히 맞춥니다. */
 .post-body a.wikilink::before,
 .sidenote a.wikilink::before,
+.sn-pop a.wikilink::before,
 .thmbox a.wikilink::before {
   content: '';
   position: absolute;
@@ -446,17 +468,20 @@ a.pn-item:hover .pn-title { color: var(--point); }
 
 .post-body a.wikilink:hover,
 .sidenote a.wikilink:hover,
+.sn-pop a.wikilink:hover,
 .thmbox a.wikilink:hover {
   color: var(--wiki-hi);
   border-bottom-color: var(--wiki);
 }
 .post-body a.wikilink:hover::before,
 .sidenote a.wikilink:hover::before,
+.sn-pop a.wikilink:hover::before,
 .thmbox a.wikilink:hover::before { border-color: var(--wiki-hi); }
 
 /* 아직 쓰지 않은 글 — 흐린 색, 손잡이 없음 */
 .post-body .wikilink.nolink,
-.sidenote .wikilink.nolink {
+.sidenote .wikilink.nolink,
+.sn-pop .wikilink.nolink {
   color: color-mix(in srgb, var(--wiki) 55%, var(--faint));
   border-bottom: 1px dotted color-mix(in srgb, var(--wiki) 30%, transparent);
   cursor: help;

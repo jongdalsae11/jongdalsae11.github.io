@@ -348,7 +348,7 @@ blockquote {
   }
   body { background: #fff !important; color: #111; font-size: 11pt; }
   .sidebar, .topbar, .rail, .nav-fab, .nav-backdrop, .search-modal,
-  .sel-btn, .sheet, .cb-copy, .cb-expand, .post-nav, .heat-tip { display: none !important; }
+  .sel-btn, .sheet, .sn-pop, .cb-copy, .cb-expand, .post-nav, .heat-tip { display: none !important; }
   main, footer { margin-left: 0 !important; padding: 0 !important; }
   .page--post { display: block !important; max-width: none !important; }
   /* 여백주석은 인쇄 시 본문 흐름 안으로 */
