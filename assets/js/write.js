@@ -1099,7 +1099,7 @@
       '  <meta charset="UTF-8">\n' +
       '  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
       '  <meta name="description" content="' + esc(F.summary.value || F.title.value) + '">\n' +
-      '  <title>' + esc(F.title.value) + ' — ' + SITE_NAME + '</title>\n' +
+      '  <title>' + esc(F.title.value) + ' — ' + TAB_NAME + '</title>\n' +
       '  <meta property="og:type" content="article">\n' +
       '  <meta property="og:title" content="' + esc(F.title.value) + '">\n' +
       '  <meta property="og:description" content="' + esc(F.summary.value) + '">\n' +
@@ -1112,8 +1112,8 @@
       '  <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">\n' +
       '  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">\n' +
       '  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">\n' +
-      /* theme.js 는 CSS 보다 먼저, defer 없이 — 먹으로 골라 둔 사람에게
-         종이색이 번쩍 지나가지 않게 (theme.js 머리말 참고)            */
+      /* theme.js 는 CSS 보다 먼저, defer 없이 — 밝게로 골라 둔 사람에게
+         먹색이 번쩍 지나가지 않게 (theme.js 머리말 참고)            */
       '  <script src="../assets/js/theme.js"><\/script>\n' +
       '  <link rel="stylesheet" href="../assets/css/base.css">\n' +
       '  <link rel="stylesheet" href="../assets/css/layout.css">\n' +

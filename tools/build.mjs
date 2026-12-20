@@ -108,6 +108,8 @@ for (const f of allHtml) {
 
 /* 사이트 이름은 nav.js 한 곳에만 적어 두고 여기서 읽어 옵니다 */
 const SITE_NAME = (r('assets/js/nav.js').match(/SITE_NAME\s*=\s*'([^']*)'/) || [,'archive'])[1];
+/* 탭에 뜨는 이름은 따로입니다 (nav.js 의 설명 참고). RSS 는 SITE_NAME 을 씁니다. */
+const TAB_NAME = (r('assets/js/nav.js').match(/TAB_NAME\s*=\s*'([^']*)'/) || [,SITE_NAME])[1];
 
 /* ── 제목 속 수식 ──────────────────────────────────
    브라우저 탭·검색 결과·공유 미리보기에는 $R$ 이 그대로 뜨면 안 되므로
@@ -189,7 +191,7 @@ for (const p of S.posts) {
   set(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`);
   set(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${xesc(mp(p.title))}">`);
   /* 브라우저 탭 제목 — 수식 기호가 그대로 뜨지 않게 */
-  set(/<title>[^<]*<\/title>/, `<title>${xesc(mp(p.title))} — ${SITE_NAME}</title>`);
+  set(/<title>[^<]*<\/title>/, `<title>${xesc(mp(p.title))} — ${TAB_NAME}</title>`);
   /* 글 분류를 본문에 심어 색 테마가 자동 적용되게 함 */
   if (!/data-cat="/.test(src))
     src = src.replace('<body ', `<body data-cat="${p.category}" `);
