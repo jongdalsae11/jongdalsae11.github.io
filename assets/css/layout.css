@@ -92,7 +92,7 @@ body.hide-topbar .topbar { transform: translateY(-100%); }
 .site-id a { display: flex; align-items: center; gap: 11px; color: var(--text); }
 .site-mark {
   height: 18px; width: auto; flex: none;
-  fill: none; stroke: currentColor; stroke-width: 7.5; stroke-miterlimit: 10;
+  fill: none; stroke: currentColor; stroke-width: 7; stroke-miterlimit: 10;
 }
 /* 이름을 로고만큼 크고 밝게 두면 «∀N Jongdalsae» 한 줄로 읽힙니다.
    한 단계 작고 옅게 두어 로고와 이름을 갈라 놓습니다.             */

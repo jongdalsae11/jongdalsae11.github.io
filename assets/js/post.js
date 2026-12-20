@@ -1,6 +1,6 @@
 /* ============================================================
    post.js — 글 읽기 페이지
-   1) 여백주석: 넓은 화면 → 우측 여백 / 좁은 화면 → 바텀 시트
+   1) 여백주석: 넓은 화면 → 우측 여백 / 좁은 화면 → 마우스면 번호 옆 쪽지, 손가락이면 바텀 시트
    2) {{Ref-xx}} 인용 → 자료정리집 정보 자동 삽입
    3) 백링크 두 목록 + 인용 관계 그래프를 content.js 에서 자동 생성
    4) 읽는 시간 · 이전/다음 글 이동
@@ -269,6 +269,12 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ── 1. 여백주석 배치 ───────────────────────────── */
+  /* 시트냐 쪽지냐는 «폭» 이 아니라 «마우스를 쓰는가» 로 가릅니다.
+     예전에는 1180px 이하면 전부 시트였는데, 노트북에서 창을 조금만 줄여도
+     화면이 흐려지며 아래에서 판이 올라와서 컴퓨터로 보는데 휴대폰 같다는
+     말을 들었습니다.                                                   */
+  var MOUSE = window.matchMedia('(hover: hover) and (pointer: fine)');
+  var popTimer = null;
   var notes = Array.prototype.slice.call(body.querySelectorAll('.sidenote'));
   var refs = [];
   notes.forEach(function (note, i) {
@@ -288,9 +294,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function open() {
       if (window.matchMedia('(min-width: 1181px)').matches) return;
-      openSheet(note.innerHTML);
+      if (MOUSE.matches) openPop(ref, note.innerHTML);
+      else openSheet(note.innerHTML);
     }
     ref.addEventListener('click', open);
+    /* 스치기만 해도 뜨면 글 위로 마우스를 옮길 때마다 번쩍여서 조금 기다립니다 */
+    ref.addEventListener('mouseenter', function () {
+      if (!MOUSE.matches) return;
+      clearTimeout(popTimer);
+      popTimer = setTimeout(open, 120);
+    });
+    ref.addEventListener('mouseleave', closePopSoon);
     ref.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
@@ -324,10 +338,47 @@ document.addEventListener('DOMContentLoaded', function () {
     marginCol.style.minHeight = lastBottom + 'px';
   }
   layout();
-  window.addEventListener('resize', layout);
+  window.addEventListener('resize', function () { closePop(); layout(); });
   window.addEventListener('load', function () { setTimeout(layout, 150); });
 
-  /* 바텀 시트 (좁은 화면) */
+  /* 쪽지 (좁은 화면 + 마우스) — 번호 바로 아래에 뜹니다.
+     body 에 붙이는 이유: 본문 안에 두면 표나 수식 상자의 overflow 에 잘립니다.
+     화면이 아니라 문서 좌표로 놓아서 스크롤하면 글과 같이 움직입니다.       */
+  var pop = document.createElement('div');
+  pop.className = 'sn-pop';
+  pop.setAttribute('role', 'note');
+  pop.hidden = true;
+  document.body.appendChild(pop);
+  function openPop(ref, html) {
+    clearTimeout(popTimer);
+    pop.innerHTML = html;
+    pop.hidden = false;
+    var r = ref.getBoundingClientRect();
+    var box = body.getBoundingClientRect();
+    /* 본문 칸 안에서만 움직이게 — 사이드바를 덮으면 떠다니는 창처럼 보입니다 */
+    var left = Math.max(box.left, Math.min(r.left - 14, box.right - pop.offsetWidth));
+    var top = r.bottom + 8;
+    if (top + pop.offsetHeight > window.innerHeight - 12 && r.top - 8 - pop.offsetHeight > 60) {
+      top = r.top - 8 - pop.offsetHeight;
+    }
+    pop.style.left = (left + window.scrollX) + 'px';
+    pop.style.top = (top + window.scrollY) + 'px';
+  }
+  function closePop() { clearTimeout(popTimer); pop.hidden = true; }
+  /* 곧바로 닫으면 쪽지 안의 링크를 누르러 가는 길에 사라집니다 */
+  function closePopSoon() {
+    clearTimeout(popTimer);
+    popTimer = setTimeout(closePop, 220);
+  }
+  pop.addEventListener('mouseenter', function () { clearTimeout(popTimer); });
+  pop.addEventListener('mouseleave', closePopSoon);
+  document.addEventListener('click', function (e) {
+    if (pop.hidden || pop.contains(e.target)) return;
+    if (e.target.classList && e.target.classList.contains('sn-ref')) return;
+    closePop();
+  });
+
+  /* 바텀 시트 (좁은 화면 + 손가락) */
   document.body.insertAdjacentHTML('beforeend',
     '<div class="sheet" id="sheet" hidden><div class="sheet-panel" role="dialog" aria-label="주석">' +
       '<div class="sheet-grip"></div><div class="sheet-body" id="sheet-body"></div>' +
@@ -345,7 +396,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !sheet.hidden) closeSheet();
+    if (e.key !== 'Escape') return;
+    if (!pop.hidden) closePop();
+    if (!sheet.hidden) closeSheet();
   });
   var sy = null;
   sheet.addEventListener('touchstart', function (e) { sy = e.touches[0].clientY; }, { passive: true });
