@@ -56,8 +56,10 @@
   function paint(b) {
     var next = cur === 'dark' ? '밝게' : '먹';
     b.textContent = next;
-    b.setAttribute('aria-label', next + '으로 바꾸기');
-    b.setAttribute('title', next + '으로 바꾸기');
+    /* «밝게» 는 부사라 조사가 붙지 않습니다 («밝게으로» 로 읽히던 것) */
+    var tip = next === '먹' ? '먹으로 바꾸기' : '밝게 바꾸기';
+    b.setAttribute('aria-label', tip);
+    b.setAttribute('title', tip);
   }
 
   function set(v) { if (ok(v)) { store(v); apply(v); } }

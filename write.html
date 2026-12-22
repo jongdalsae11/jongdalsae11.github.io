@@ -19,12 +19,12 @@
   <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css">
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script src="./assets/js/theme.js?v=34e6690e"></script>
+  <script src="./assets/js/theme.js?v=43021649"></script>
   <link rel="stylesheet" href="./assets/css/base.css?v=8d0c9d6e">
   <link rel="stylesheet" href="./assets/css/layout.css?v=44d7b2ee">
   <link rel="stylesheet" href="./assets/css/components.css?v=9fedacfb">
-  <link rel="stylesheet" href="./assets/css/post.css?v=d3e4336c">
-  <link rel="stylesheet" href="./assets/css/write.css?v=ecde26fa">
+  <link rel="stylesheet" href="./assets/css/post.css?v=45311d2a">
+  <link rel="stylesheet" href="./assets/css/write.css?v=15db5c1f">
 </head>
 <body class="page-write" data-crumb="~ / <b>새로 쓰기</b>">
   <main id="main">
@@ -42,27 +42,39 @@
             </div>
             <span class="w-head-right">
               <span class="w-drafts" id="w-drafts">
-                <button class="w-tg w-tg--plain" id="btn-drafts" aria-expanded="false"
+                <button class="w-tg" id="btn-drafts" aria-expanded="false"
                         title="초안 여러 개를 오가며 씁니다">초안 <b id="draft-n">1</b> <i>▾</i></button>
                 <div class="draft-menu" id="draft-menu" hidden></div>
               </span>
-              <button class="w-tg w-tg--plain" id="btn-edit" title="이미 올린 것을 불러와 고칩니다">수정</button>
-              <button class="w-tg" id="tg-fields" aria-expanded="true">정보 <i>▾</i></button>
-              <button class="w-tg" id="tg-toolbar" aria-expanded="true" data-for="post">도구 <i>▾</i></button>
-              <button class="w-tg w-tg--plain" id="tg-stack" aria-pressed="false" data-for="post"
-                      title="미리보기를 아래로 내려 글칸을 화면 전체 폭으로 (F8)">위아래</button>
-              <button class="w-tg w-tg--plain" id="tg-mono" aria-pressed="false" data-for="post"
-                      title="코드 위주로 쓸 때 고정폭 글꼴">고정폭</button>
-              <button class="w-tg w-tg--plain" id="tg-max" aria-pressed="false"
-                      title="화면 전체를 편집에 씁니다 (F9 · 나가기는 Esc)">전체</button>
+              <button class="w-tg" id="btn-edit" title="이미 올린 것을 불러와 고칩니다">수정</button>
+              <!-- 화면을 어떻게 볼지는 가끔만 만지므로 메뉴 하나에 모읍니다.
+                   늘 보이는 단추가 아홉 개나 되어 정작 글이 안 보였습니다. -->
+              <span class="w-more" id="view-wrap">
+                <button class="w-tg" id="btn-view" aria-expanded="false">보기 <i>▾</i></button>
+                <div class="w-menu w-menu--check" id="view-menu" hidden>
+                  <button id="tg-toolbar" aria-pressed="false" data-for="post">서식 단추 줄</button>
+                  <button id="tg-stack" aria-pressed="false" data-for="post" data-key="F8"
+                          title="미리보기를 아래로 내려 글칸을 화면 전체 폭으로">위아래 배치</button>
+                  <button id="tg-mono" aria-pressed="false" data-for="post"
+                          title="코드 위주로 쓸 때">고정폭 글꼴</button>
+                  <button id="tg-max" aria-pressed="false" data-key="F9"
+                          title="화면 전체를 편집에 씁니다 (나가기는 Esc)">전체 화면</button>
+                </div>
+              </span>
               <span class="w-saved" id="w-saved">자동 저장됨</span>
             </span>
           </div>
 
           <!-- ── 글 ── -->
+          <!-- 제목만 늘 보이고, 나머지 정보는 그 아래 한 줄로 접습니다.
+               비어 있는 것이 이 줄에 «요약 없음» 으로 떠야 접어 둔 채로도
+               빠뜨린 것을 알 수 있습니다 (write.js 의 drawInfo). -->
+          <div class="w-title" data-for="post">
+            <input id="f-title" type="text" placeholder="제목" aria-label="제목" autocomplete="off">
+            <button type="button" class="w-info" id="tg-fields" aria-expanded="false"
+                    title="글 정보를 펼쳐 고칩니다"><span id="info-line"></span><i>▾</i></button>
+          </div>
           <div class="w-fields" data-for="post">
-            <label class="w-field w-field--full"><span>제목</span>
-              <input id="f-title" type="text" placeholder="예: 세그먼트 트리로 LIS 구하기"></label>
             <label class="w-field w-field--wide"><span>분류 <em>슬래시로 하위 분류</em></span>
               <input id="f-cat" list="cat-list" placeholder="algo/data-structure">
               <datalist id="cat-list"></datalist></label>
@@ -80,7 +92,6 @@
               </span></label>
             <div class="w-field-row">
               <label class="w-check"><input id="f-pinned" type="checkbox"><span>홈에 고정</span></label>
-              <span class="w-filename">→ <code id="f-filename">…</code></span>
             </div>
           </div>
 
@@ -189,18 +200,6 @@
               placeholder="본문을 여기에 씁니다.  /  를 치면 블록 메뉴가 열립니다."></textarea>
             <div class="sel-bar" id="sel-bar" hidden></div>
             <div class="slash" id="slash" hidden></div>
-            <p class="w-hint">
-              <b>/</b> 블록 넣기
-              <span>·</span> <b>Ctrl B</b> 굵게
-              <span>·</span> <b>Ctrl K</b> 링크
-              <span>·</span> 드래그 후 <b>강조</b>로 블록 통째 강조
-              <span>·</span> <b>Ctrl Z</b> 되돌리기
-              <span>·</span> <b>:::정리</b> 정리·증명 상자
-              <span>·</span> <b>/wmdaud</b> 영문 자판 그대로 검색
-              <span>·</span> <b>Ctrl+클릭</b> 양쪽 같은 낱말로 이동
-              <a class="w-hint-more plain" href="#" id="hint-more">도움말</a>
-              <button class="w-hint-x" id="hint-x" title="이 줄 숨기기" aria-label="힌트 줄 숨기기">×</button>
-            </p>
           </div>
 
           <p class="w-editing" id="w-editing" hidden>
@@ -211,13 +210,23 @@
           <p class="save-state" id="save-state"></p>
 
           <div class="w-actions">
-            <button class="ghost" id="btn-clear">비우기</button>
-            <button class="ghost" id="btn-link">폴더 연결</button>
-            <button class="primary primary--go" id="btn-save"
-                    title="글 파일 저장 + content.js 등록까지 한 번에 (Ctrl+S)">저장 (Ctrl+S)</button>
-            <button class="ghost" id="exp-md" data-for="post">원고(.md)</button>
-            <button class="ghost" id="exp-html" data-for="post">내려받기</button>
-            <button class="primary" id="go-register" data-for="other" hidden>등록 코드 보기 →</button>
+            <p class="w-hint" data-for="post">
+              <b>/</b> 블록 메뉴 <span>·</span> 글자를 드래그하면 서식 <span>·</span>
+              <a class="plain" href="#" id="hint-more">도움말</a>
+              <button class="w-hint-x" id="hint-x" title="이 줄 숨기기" aria-label="힌트 줄 숨기기">×</button>
+            </p>
+            <button id="go-register" data-for="other" hidden>등록 코드 보기</button>
+            <span class="w-more" id="act-wrap">
+              <button class="w-tg" id="btn-more" aria-expanded="false" aria-label="더 보기" title="더 보기">⋯</button>
+              <div class="w-menu w-menu--up" id="act-menu" hidden>
+                <button id="btn-link">폴더 연결</button>
+                <button id="exp-md" data-for="post">원고(.md)</button>
+                <button id="exp-html" data-for="post">내려받기</button>
+                <button id="btn-clear">비우기</button>
+              </div>
+            </span>
+            <button class="go" id="btn-save"
+                    title="글 파일 저장 + content.js 등록까지 한 번에 (Ctrl+S)">저장</button>
           </div>
         </section>
 
@@ -284,7 +293,7 @@
                 <tr><td><code>Tab / Shift Tab</code></td><td>들여쓰기 (Esc 먼저 누르면 포커스 이동)</td></tr>
                 <tr><td>글을 드래그</td><td>그 자리에 서식 버튼이 뜸</td></tr>
                 <tr><td>주소 붙여넣기</td><td>선택한 글자가 링크로 바뀜</td></tr>
-                <tr><td><b>집중</b> 버튼</td><td>미리보기를 접고 넓게 쓰기</td></tr>
+                <tr><td><b>보기 ▾</b></td><td>서식 단추 줄 · 위아래 배치 · 고정폭 글꼴 · 전체 화면</td></tr>
               </table>
 
               <h3>본문 문법</h3>
@@ -333,7 +342,7 @@
   <script>window.ROOT='.'</script>
   <script src="./assets/data/content.js?v=220e57a9"></script>
   <script src="./assets/js/util.js?v=c736f69f"></script>
-  <script src="./assets/js/nav.js?v=d589dccd"></script>
+  <script src="./assets/js/nav.js?v=90c87442"></script>
   <!-- defer 라서 write.js 보다 늦게 도착합니다. 도착하는 즉시 미리보기를 다시 그리게
        onload 훅을 겁니다. (이게 없어서 수식이 첫 화면에 렌더되지 않았습니다) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"
@@ -342,10 +351,10 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
     onload="window.WRITE && window.WRITE.refresh()"
     onerror="window.WRITE && window.WRITE.mathFailed()"></script>
-  <script src="./assets/js/write.js?v=b19358bf"></script>
-  <script src="./assets/js/editor.js?v=669f09c7"></script>
-  <script src="./assets/js/compose.js?v=a8484518"></script>
+  <script src="./assets/js/write.js?v=6c99a173"></script>
+  <script src="./assets/js/editor.js?v=bd280d5a"></script>
+  <script src="./assets/js/compose.js?v=563e29b6"></script>
   <script src="./assets/js/sync.js?v=5eaf6975"></script>
-  <script src="./assets/js/save.js?v=f1e0b16b"></script>
+  <script src="./assets/js/save.js?v=36551bf3"></script>
 </body>
 </html>

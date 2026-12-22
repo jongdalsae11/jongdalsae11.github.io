@@ -314,6 +314,27 @@
   /* 내보내는 글 파일에는 편집용 줄번호를 남기지 않습니다 */
   function bodyHTMLClean() { return parseDoc(ed.value).replace(/ data-src="\d+"/g, ''); }
 
+  /* ── 접힌 글 정보 한 줄 ────────────────────────────
+     정보 칸을 접어 두는 대신, 무엇이 들어 있고 무엇이 비었는지는 늘
+     보여야 합니다. 안 그러면 기본 분류(에세이)인 채로, 또는 요약 없이
+     저장하고도 모릅니다.                                            */
+  function drawInfo() {
+    var cat = F.cat.value.trim(), tags = tagArr();
+    var none = function (s) { return '<em>' + s + '</em>'; };
+    var part = [
+      cat ? esc(U.catPath(cat, ' › ')) : none('분류 없음'),
+      F.date.value ? F.date.value.replace(/-/g, '.') : none('날짜 없음'),
+      tags.length ? esc(tags.join(', ')) : none('태그 없음')
+    ];
+    if (!F.summary.value.trim()) part.push(none('요약 없음'));
+    if (F.pinned.checked) part.push('홈에 고정');
+    $('#info-line').innerHTML = part.join('<b>·</b>');
+    /* 파일명 칸 앞의 날짜도 여기서 맞춥니다. 예전에는 날짜 칸의 input 사건만
+       들었는데, «수정» 과 초안 갈아타기는 값을 직접 넣어 사건이 안 나므로
+       «날짜» 라는 글자가 그대로 남아 있었습니다.                        */
+    $('#f-fname-date').textContent = F.date.value || '날짜';
+  }
+
   function refresh() {
     var pv = $('#preview');
 
@@ -353,7 +374,7 @@
       if (window.hljs) {
         pv.querySelectorAll('pre code').forEach(function (c) { window.hljs.highlightElement(c); });
       }
-      $('#f-filename').textContent = fileBase() + '.html';
+      drawInfo();
 
     } else {
       /* 자료 · 문제 · 연구 — 실제 페이지에 어떻게 보일지 그대로 렌더 */
@@ -375,7 +396,7 @@
           (val('l-desc') ? '<p class="ref-desc">' + esc(val('l-desc')) + '</p>' : '') +
           '<div class="row-tags">' + tagHTML(listOf('l-tags')) + '</div>' +
         '</div>' +
-        '<span class="ref-fmt tag tag--dim">' + esc(val('l-fmt') || 'PDF') + '</span>' +
+        '<span class="ref-fmt tag tag--dim">' + esc(({ LINK: '링크', BOOK: '책' })[val('l-fmt')] || val('l-fmt') || 'PDF') + '</span>' +
         '<button class="ref-id">[' + esc(val('l-ref') || 'Ref-XX') + ']</button>' +
       '</li></ul>';
     }
@@ -486,11 +507,15 @@
       window.WRITE.markEditing(d.editing ? d.editing.id : null,
                                d.editing ? d.editing.kind : 'post');
     };
-    /* 첫 restore() 때는 compose.js 가 아직 안 왔으므로 한 박자 미룹니다.
-       와 있으면 «곧바로» 불러야 합니다 — 미루면 «수정» 으로 글을 불러올 때
-       newDraft() 가 남긴 markEditing(null) 이 뒤늦게 터져서, 방금 세운
-       «고치는 중» 띠를 도로 지웁니다.                                */
-    if (window.WRITE && window.WRITE.markEditing) mark(); else setTimeout(mark, 0);
+    /* 첫 restore() 때는 compose.js 가 아직 안 왔으므로 값만 적어 두고,
+       띠는 compose.js 가 도착해서 세웁니다. 예전에는 setTimeout(…, 0) 으로
+       미뤘는데, 그 스크립트가 0초보다 늦게 도착하면 띠가 안 서고 곧이은
+       자동 저장이 «고치는 중 아님» 을 초안에 적어 버렸습니다. 그 뒤로 이름을
+       바꿔 저장하면 같은 글이 두 벌 남습니다 (새로고침만 해도 그랬습니다).
+       compose.js 가 와 있으면 «곧바로» 불러야 합니다 — 미루면 «수정» 으로 글을
+       불러올 때 newDraft() 의 markEditing(null) 이 뒤늦게 터져 띠를 지웁니다. */
+    if (window.WRITE && window.WRITE.markEditing) mark();
+    else if (window.WRITE) window.WRITE.editing = d.editing || null;
   }
 
   function openDraft(id) {
@@ -625,6 +650,32 @@
     });
   }
 
+  /* ── «보기 ▾» 와 «⋯» 메뉴 ─────────────────────────
+     고르면 닫힙니다. Esc 를 document 에 걸지 않은 까닭은 위 초안 목록과
+     같습니다 — 전체화면 나가기까지 같이 터집니다.                     */
+  function popMenu(wrapId, btnId, menuId) {
+    var wrap = $('#' + wrapId), btn = $('#' + btnId), menu = $('#' + menuId);
+    if (!wrap || !btn || !menu) return;
+    function set(open) {
+      menu.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    btn.addEventListener('click', function () { set(menu.hidden); });
+    menu.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('button')) set(false);
+    });
+    wrap.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || menu.hidden) return;
+      e.stopPropagation();
+      set(false); btn.focus();
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !wrap.contains(e.target)) set(false);
+    });
+  }
+  popMenu('view-wrap', 'btn-view', 'view-menu');
+  popMenu('act-wrap', 'btn-more', 'act-menu');
+
   $('#btn-clear').addEventListener('click', function () {
     if (!confirm('작성 중인 내용을 모두 지울까요?')) return;
     F.title.value = ''; F.tags.value = ''; F.summary.value = '';
@@ -650,21 +701,11 @@
     });
     document.body.classList.toggle('mode-post', m === 'post');
     document.body.classList.toggle('mode-other', m !== 'post');
-    /* 접기 토글은 글 모드에서만 — 다른 모드는 입력칸이 곧 내용이므로 항상 펼침 */
-    G('tg-toolbar').hidden = (m !== 'post');
-    G('tg-fields').hidden = (m !== 'post');
-    if (m !== 'post') {
-      document.querySelectorAll('.w-fields').forEach(function (el) {
-        el.classList.remove('collapsed');
-      });
-    } else {
-      var open = true;
-      try { open = localStorage.getItem('w-open-fields') !== '0'; } catch (e) {}
-      document.querySelectorAll('.w-fields').forEach(function (el) {
-        el.classList.toggle('collapsed', !open);
-      });
-      G('tg-fields').setAttribute('aria-expanded', open);
-    }
+    /* 정보 접기는 글 모드에서만 — 다른 모드는 입력칸이 곧 내용이라 늘 펼칩니다 */
+    var open = m !== 'post' || isOpen('w-open-info');
+    document.querySelectorAll('.w-fields').forEach(function (el) {
+      el.classList.toggle('collapsed', !open);
+    });
     /* 모드 이름표는 이제 헤더의 탭 자체가 대신합니다 (있을 때만 갱신) */
     var lbl = $('#w-mode-label');
     if (lbl) lbl.textContent = MODE_LABEL[m];
@@ -680,25 +721,37 @@
     document.querySelector('.w-tabs button[data-tab="register"]').click();
   });
 
-  /* ── 정보 / 도구 접기 (본문을 넓게 쓰기 위해) ───── */
-  function bindToggle(btnId, key, targetSel) {
+  /* ── 글 정보 · 서식 단추 줄 접기 ────────────────────
+     둘 다 «접힌 채» 가 기본입니다. 서식은 슬래시 메뉴·단축키·드래그
+     서식바가 다 하고, 정보는 글마다 한 번만 만지기 때문입니다.
+     예전 칸(w-open-fields · w-open-toolbar)은 열기만 해도 '1' 을 적어
+     두어서, 직접 고른 값인지 알 수 없습니다. 그대로 읽으면 쓰던 사람
+     에게는 영영 펼쳐진 채로 보이므로 이름을 새로 지었습니다. 같은 일이
+     없게 이제는 «눌렀을 때만» 적습니다.                              */
+  function isOpen(key) {
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
+  try {
+    localStorage.removeItem('w-open-fields');
+    localStorage.removeItem('w-open-toolbar');
+  } catch (e) {}
+  function bindToggle(btnId, key, attr, targetSel) {
     var btn = G(btnId);
     function apply(open) {
-      btn.setAttribute('aria-expanded', open);
+      btn.setAttribute(attr, String(open));
       document.querySelectorAll(targetSel).forEach(function (el) {
         el.classList.toggle('collapsed', !open);
       });
-      try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
     }
-    var saved = '1';
-    try { saved = localStorage.getItem(key); } catch (e) {}
-    apply(saved !== '0');
+    apply(isOpen(key));
     btn.addEventListener('click', function () {
-      apply(btn.getAttribute('aria-expanded') !== 'true');
+      var open = btn.getAttribute(attr) !== 'true';
+      apply(open);
+      try { localStorage.setItem(key, open ? '1' : '0'); } catch (e) {}
     });
   }
-  bindToggle('tg-fields', 'w-open-fields', '.w-fields');
-  bindToggle('tg-toolbar', 'w-open-toolbar', '.w-toolbar');
+  bindToggle('tg-fields', 'w-open-info', 'aria-expanded', '.w-fields');
+  bindToggle('tg-toolbar', 'w-open-tools', 'aria-pressed', '.w-toolbar');
 
   /* 자료 분류 후보 + 연구의 '연결할 글' 목록 채우기 */
   $('#lib-cat-list').innerHTML = catOptions(S.library);
@@ -714,22 +767,18 @@
   function q(s) { return "'" + String(s).replace(/'/g, "\\'") + "'"; }
   function arr(a) { return '[' + a.map(q).join(', ') + ']'; }
 
-  /* 파일명 칸 — '자동' 을 누르면 제목에서 다시 만들고, 날짜 부분을 함께 보여 줍니다 */
+  /* 파일명 칸 — '자동' 을 누르면 제목에서 다시 만듭니다 (날짜 부분은 drawInfo) */
   (function () {
-    var auto = $('#f-slug-auto'), dateEl = $('#f-fname-date');
-    function syncDate() { if (dateEl) dateEl.textContent = F.date.value || '날짜'; }
+    var auto = $('#f-slug-auto');
     if (auto) {
       auto.addEventListener('click', function () {
         F.slug.value = autoSlug();
         queue();
       });
     }
-    F.date.addEventListener('input', syncDate);
-    F.date.addEventListener('change', syncDate);
     F.title.addEventListener('input', function () {
       if (F.slug && !F.slug.value.trim()) F.slug.placeholder = autoSlug();
     });
-    syncDate();
   }());
 
   /* 본문에 쓴 [[글 연결]] 을 모아 links 로 만듭니다.

@@ -311,9 +311,10 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   var wide = null;
+  var printing = false;
   function layout() {
     if (!marginCol || !notes.length) return;
-    var shouldWide = window.matchMedia('(min-width: 1181px)').matches;
+    var shouldWide = !printing && window.matchMedia('(min-width: 1181px)').matches;
 
     if (!shouldWide) {
       if (wide !== false) {
@@ -339,6 +340,13 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   layout();
   window.addEventListener('resize', function () { closePop(); layout(); });
+  /* 인쇄할 때는 주석을 본문 자리로 돌려놓습니다.
+     넓은 창에서는 주석이 오른쪽 칸(.margin-col)으로 옮겨져 있는데, 인쇄 CSS 는
+     그 칸을 숨기고 «본문 안의» 주석만 보여 줍니다. 그래서 넓은 창에서 인쇄하면
+     주석이 통째로 빠졌습니다. 인쇄 미리보기 폭에 맞춰 resize 가 올 거라
+     기대했지만 브라우저마다 달라서, 인쇄 전후 이벤트로 직접 옮깁니다.        */
+  window.addEventListener('beforeprint', function () { printing = true; layout(); });
+  window.addEventListener('afterprint', function () { printing = false; layout(); });
   window.addEventListener('load', function () { setTimeout(layout, 150); });
 
   /* 쪽지 (좁은 화면 + 마우스) — 번호 바로 아래에 뜹니다.
