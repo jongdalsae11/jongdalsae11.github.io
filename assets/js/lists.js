@@ -207,8 +207,7 @@
             (r.desc ? '<p class="ref-desc">' + esc(r.desc) + '</p>' : '') +
             '<div class="row-tags">' + tags(r.tags) + '</div>' +
           '</div>' +
-          '<span class="ref-fmt tag tag--dim">SIM</span>' +
-          '<button class="ref-id" data-cite="{{' + esc(r.ref) + '}}">[' + esc(r.ref) + ']</button>' +
+          '<button class="ref-id" title="누르면 인용 태그가 복사됩니다 — 글 본문에 붙이면 그 자리에 끼워집니다" data-cite="{{' + esc(r.ref) + '}}">[' + esc(r.ref) + ']</button>' +
         '</li>';
       }).join('') + '</ul>';
 
@@ -224,6 +223,10 @@
     },
 
     library: function (el) {
+      /* content.js 에는 LINK·BOOK 처럼 대문자로 적혀 있지만(작성 도구의 형식 칸이
+         그 값으로 저장하므로 바꾸지 않습니다) 화면에는 우리말로 냅니다.
+         대문자 꼬리표가 걷어낸 영문 눈썹과 같은 인상이라서. PDF 는 원래 이름이라 그대로. */
+      function fmtLabel(f) { return ({ LINK: '링크', BOOK: '책' })[f] || f || ''; }
       function item(r) {
         return '<li class="ref" id="' + r.ref + '">' +
           '<div class="ref-body">' +
@@ -233,8 +236,8 @@
             (r.desc ? '<p class="ref-desc">' + esc(r.desc) + '</p>' : '') +
             '<div class="row-tags">' + tags(r.tags) + '</div>' +
           '</div>' +
-          '<span class="ref-fmt tag tag--dim">' + esc(r.fmt || '') + '</span>' +
-          '<button class="ref-id" data-cite="[' + r.ref + '] ' + esc(r.title) +
+          '<span class="ref-fmt tag tag--dim">' + esc(fmtLabel(r.fmt)) + '</span>' +
+          '<button class="ref-id" title="누르면 인용 문구가 복사됩니다 — 글 본문에서 이 태그로 자료를 불러옵니다" data-cite="[' + r.ref + '] ' + esc(r.title) +
             ', ' + esc(r.author || '') + ' (' + (r.year || '') + ')">[' + r.ref + ']</button>' +
         '</li>';
       }
@@ -299,8 +302,9 @@
     problems: function (el) {
       var diffLabel = { easy: '쉬움', mid: '보통', hard: '어려움' };
       if (!(S.problems || []).length) {
-        el.innerHTML = '<li class="empty">아직 올린 문제가 없습니다. ' +
-          '<a href="' + ROOT + '/write.html">문제 등록</a>에서 추가할 수 있습니다.</li>';
+        /* «문제 등록에서 추가할 수 있습니다» 는 주인에게나 필요한 말이라 뺐습니다.
+           비어 있는 동안은 사이드바에서도 숨기므로(nav.js) 주소로 직접 와야 보입니다. */
+        el.innerHTML = '<li class="empty">아직 없습니다.</li>';
         return;
       }
       el.innerHTML = (S.problems || []).slice().sort(byDateDesc).map(function (p) {
@@ -330,8 +334,7 @@
     /* ── 연구·프로젝트 ── */
     research: function (el) {
       if (!(S.research || []).length) {
-        el.innerHTML = '<li class="empty">아직 올린 연구·프로젝트가 없습니다. ' +
-          '<a href="' + ROOT + '/write.html">연구 등록</a>에서 추가할 수 있습니다.</li>';
+        el.innerHTML = '<li class="empty">아직 없습니다.</li>';
         return;
       }
       el.innerHTML = (S.research || []).map(function (r) {

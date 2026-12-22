@@ -147,6 +147,9 @@
     W.editing = name ? { id: name, kind: kind || 'post' } : null;
   }
   W.markEditing = markEditing;
+  /* 새로고침으로 돌아온 초안이 고치던 글이면 여기서 띠를 다시 세웁니다
+     (write.js 의 apply 가 W.editing 에 적어 둔 것)                    */
+  if (W.editing) markEditing(W.editing.id, W.editing.kind);
   G('w-editing-off').addEventListener('click', function () {
     markEditing(null);
     history.replaceState(null, '', location.pathname);
@@ -288,6 +291,9 @@
       } else {
         throw new Error('본문을 찾지 못했습니다');
       }
+      /* 값을 넣으면 커서가 글 끝에 서고, 타자기 스크롤이 그걸 따라가 맨 아래가
+         보입니다. 고치러 들어왔으면 처음부터 읽는 것이 맞으므로 위로 옮깁니다. */
+      W.ed.setSelectionRange(0, 0);
       W.ed.dispatchEvent(new Event('input', { bubbles: true }));
       markEditing(file, 'post');
       W.refresh();

@@ -67,7 +67,7 @@
     if (!supported) {
       alert('이 브라우저는 폴더 연결을 지원하지 않습니다.\n' +
             '크롬이나 엣지에서 열면 저장이 한 번에 끝납니다.\n' +
-            '지금은 아래 «글 파일 내려받기» 를 쓰세요.');
+            '지금은 아래 «내려받기» 를 쓰세요.');
       return false;
     }
     try {
@@ -290,6 +290,11 @@
   if (!supported) {
     btnLink.hidden = true;
     btnSave.hidden = true;
+    /* «저장» 이 빠지면 글을 꺼낼 길이 «⋯» 안에만 남습니다.
+       그래서 이때는 «내려받기» 를 저장 자리에 꺼내 둡니다. */
+    var dl = document.getElementById('exp-html');
+    dl.className = 'go';
+    btnSave.parentNode.appendChild(dl);
     show('');
   } else {
     recall().then(function (h) {

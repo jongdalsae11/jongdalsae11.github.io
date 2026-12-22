@@ -279,8 +279,11 @@
     if (!c) return;
     /* 입력한 '/명령어' 를 지우고 블록을 넣습니다 */
     var end = ed.selectionStart;
-    ed.setRangeText('', slashAt, end, 'end');
-    closeSlash();
+    var from = slashAt;
+    closeSlash();                  /* 먼저 닫아야 아래 편집이 메뉴를 다시 건드리지 않습니다 */
+    /* 여기만 setRangeText 로 남아 있어서, 슬래시로 블록을 넣고 나면 Ctrl+Z 가
+       죽었습니다. 서식 단추를 숨긴 뒤로는 슬래시가 주된 길이라 더 아픕니다. */
+    applyEdit(from, end, '');
     ed.focus();
     c.run();
   }
@@ -474,9 +477,6 @@
     document.body.classList.toggle('stack', on);
     if (tg) {
       tg.setAttribute('aria-pressed', String(on));
-      tg.textContent = on ? '좌우' : '위아래';
-      tg.title = on ? '미리보기를 옆으로 되돌립니다 (F8)'
-                    : '미리보기를 아래로 내려 글칸을 화면 전체 폭으로 (F8)';
     }
     try { localStorage.setItem('w-stack', on ? '1' : '0'); } catch (e) {}
     apply();

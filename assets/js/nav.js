@@ -44,16 +44,22 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
   var NODES = [
     { label: '홈',            href: 'index.html' },
     { label: '이력',          href: 'about.html' },
-    { label: '연구·프로젝트', href: 'research.html' },
+    { label: '연구·프로젝트', href: 'research.html', count: (S.research || []).length },
     { key: 'posts',   label: '글',        base: 'posts.html',
       tree: window.U.catTree(S.posts), total: (S.posts || []).length },
     { label: '글 지도',       href: 'graph.html' },
     { label: '시뮬레이션',    href: 'sims.html' },
-    { label: '문제 아카이브', href: 'archive.html' },
+    { label: '문제 아카이브', href: 'archive.html', count: (S.problems || []).length },
     { key: 'library', label: '자료정리집', base: 'library.html',
       tree: window.U.catTree(S.library), total: (S.library || []).length },
     { label: '연락처',        href: 'contact.html' }
-  ];
+  ].filter(function (n) {
+    /* 항목이 0개인 갈래는 숨깁니다. 눌러 보면 «아직 없습니다» 뿐인 페이지가
+       메뉴에 있으면 공사 중인 사이트처럼 보여서. 첫 항목을 올리면 저절로 생깁니다.
+       지금 그 페이지에 와 있으면(주소로 직접 왔거나 작성 도구에서 넘어왔을 때)
+       어디에 있는지는 보여야 하니 남깁니다.                                   */
+    return n.count !== 0 || fileOf(n.href) === here;
+  });
 
   function fileOf(href) { return (href || '').split('#')[0].split('/').pop() || 'index.html'; }
   function hashOf(href) { var i = (href || '').indexOf('#'); return i < 0 ? '' : href.slice(i); }
