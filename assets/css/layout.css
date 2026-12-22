@@ -34,6 +34,7 @@
   align-items: baseline;
   gap: 2px;
   margin-right: 10px;
+  flex: none;
 }
 .size-pick button {
   font: inherit;
@@ -60,6 +61,8 @@
   border: 1px solid var(--line-soft);
   border-radius: 999px;
   padding: 2px 11px;
+  flex: none;                   /* 경로가 길면 단추가 눌려 «밝/게» 두 줄이 됐습니다 */
+  white-space: nowrap;
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
@@ -198,23 +201,7 @@ footer p {
   margin: 0;
 }
 
-/* ── 모바일 메뉴 버튼 + 백드롭 ────────────────────── */
-.nav-fab {
-  display: none;
-  position: fixed;
-  left: max(18px, env(safe-area-inset-left));
-  bottom: max(20px, env(safe-area-inset-bottom));
-  width: 48px; height: 48px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  backdrop-filter: blur(8px);
-  color: var(--soft);
-  font-size: 1.2rem;
-  cursor: pointer;
-  z-index: 95;
-}
-body.nav-open .nav-fab { color: var(--point); border-color: var(--point); }
+/* ── 모바일 메뉴 뒤 가림막 ─────────────────────────── */
 .nav-backdrop {
   display: none;
   position: fixed; inset: 0;
@@ -250,15 +237,16 @@ body.nav-open .nav-fab { color: var(--point); border-color: var(--point); }
   /* 드로어가 열리면 뒤 본문은 스크롤되지 않게 */
   body.nav-open { overflow: hidden; }
 
-  .nav-fab { display: grid; place-items: center; }
   .topbar { left: 0; padding: 0 16px; }
   .topbar .crumb {
+    min-width: 0;
+    margin-right: 10px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   main, footer { margin-left: 0; }
-  main { padding: calc(var(--topbar-h) + 24px) 20px 84px; }
+  main { padding: calc(var(--topbar-h) + 24px) 20px 56px; }
   footer { padding-bottom: max(26px, env(safe-area-inset-bottom)); }
   .rail { display: none; }
 
@@ -274,7 +262,7 @@ body.nav-open .nav-fab { color: var(--point); border-color: var(--point); }
 @media (max-width: 480px) {
   h1 { font-size: 1.55rem; }
   h2 { font-size: 1.12rem; }
-  main { padding: calc(var(--topbar-h) + 18px) 16px 84px; }
+  main { padding: calc(var(--topbar-h) + 18px) 16px 56px; }
   .page-head { margin-bottom: 1.8em; }
 }
 
@@ -310,9 +298,12 @@ body.nav-off main, body.nav-off .topbar { transition: margin-left 0.22s ease, le
 @media (prefers-reduced-motion: reduce) {
   .sidebar, body.nav-off main, body.nav-off .topbar { transition: none; }
 }
-/* 모바일에선 드로어 방식이 따로 있으므로 접기 버튼을 숨깁니다 */
+/* 모바일에서는 같은 단추가 드로어를 엽니다 (nav.js).
+   예전에는 왼쪽 아래에 둥근 단추가 떠 있어서 읽던 줄을 늘 가렸습니다. */
 @media (max-width: 920px) {
-  .nav-toggle { display: none; }
+  .nav-toggle { width: 40px; height: 40px; margin: 0 4px 0 -12px; }
+  /* 짧은 가운데 줄은 «트리가 접혔다» 는 표시인데, 여기서는 늘 닫혀 있어 어색합니다 */
+  .nav-toggle[aria-expanded] i:nth-child(2) { width: 13px; }
   body.nav-off .sidebar { transform: none; }
 }
 

@@ -170,7 +170,7 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
   document.body.insertAdjacentHTML('afterbegin',
     '<a class="skip-link" href="#main">본문 바로가기</a>' +
     '<header class="topbar">' +
-      '<button class="nav-toggle" type="button" aria-label="트리 접기/펴기" title="트리 접기 (Ctrl+\\)">' +
+      '<button class="nav-toggle" type="button" aria-label="메뉴 여닫기" title="메뉴 여닫기 (Ctrl+\\)">' +
         '<i></i><i></i><i></i></button>' +
       '<span class="crumb">' + crumb + '</span>' +
       /* 글자 크기 «가 가 가» 와 밝게/먹 전환.
@@ -182,7 +182,6 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
       '</span>' +
       '<button class="theme-toggle" type="button" data-theme-toggle></button></header>' +
     '<aside class="sidebar tree-noanim"><nav aria-label="사이트 메뉴">' + html + '</nav></aside>' +
-    '<button class="nav-fab" type="button" aria-label="메뉴">≡</button>' +
     '<div class="nav-backdrop"></div>');
 
   /* 단추 글자(«밝게» / «먹») 는 theme.js 가 지금 상태를 보고 채웁니다 */
@@ -273,6 +272,8 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
   /* ── 모바일 드로어 ─────────────────────────────────
      열림/닫힘을 한 곳에서 관리하고, 열릴 때 접힌 가지의
      높이를 다시 재서 내용이 잘리지 않게 합니다.          */
+  var NARROW = window.matchMedia('(max-width: 920px)');
+
   /* ── 트리 접기 (데스크톱) — 상태 기억, 글쓰기 페이지는 기본 접힘 ── */
   (function () {
     var btn = document.querySelector('.nav-toggle');
@@ -294,18 +295,22 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
       try { localStorage.setItem(KEY, off ? '1' : '0'); } catch (err) {}
       apply();
     }
-    btn.addEventListener('click', flip);
+    /* 좁은 화면에서는 같은 단추가 드로어를 엽니다 — 접기는 거기서 뜻이 없습니다 */
+    btn.addEventListener('click', function () {
+      if (NARROW.matches) setDrawer(!document.body.classList.contains('nav-open'));
+      else flip();
+    });
     document.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === '\\') { e.preventDefault(); flip(); }
     });
   }());
 
-  var fab = document.querySelector('.nav-fab');
+  var menuBtn = document.querySelector('.nav-toggle');
   var backdrop = document.querySelector('.nav-backdrop');
 
   function setDrawer(open) {
     document.body.classList.toggle('nav-open', open);
-    fab.setAttribute('aria-expanded', open);
+    if (NARROW.matches) menuBtn.setAttribute('aria-expanded', String(open));
     if (open) {
       /* 화면 밖에 있는 동안 계산된 높이가 어긋났을 수 있으므로 갱신 */
       refreshHeights();
@@ -313,13 +318,10 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
       if (first) first.focus({ preventScroll: true });
     }
   }
-  fab.setAttribute('aria-expanded', 'false');
-  fab.setAttribute('aria-controls', 'site-nav');
+  if (NARROW.matches) menuBtn.setAttribute('aria-expanded', 'false');
+  menuBtn.setAttribute('aria-controls', 'site-nav');
   sidebar.querySelector('nav').id = 'site-nav';
 
-  fab.addEventListener('click', function () {
-    setDrawer(!document.body.classList.contains('nav-open'));
-  });
   backdrop.addEventListener('click', function () { setDrawer(false); });
   sidebar.addEventListener('click', function (e) {
     if (e.target.closest('a')) setDrawer(false);
@@ -385,13 +387,56 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
   document.body.insertAdjacentHTML('beforeend',
     '<div class="search-modal" id="search-modal" hidden>' +
       '<div class="search-box">' +
-        '<input type="text" id="search-input" placeholder="글 · 자료 · 문제 검색" autocomplete="off">' +
+        '<input type="text" id="search-input" placeholder="제목 · 태그 · 본문 검색" autocomplete="off">' +
         '<ul class="search-results" id="search-results"></ul>' +
       '</div></div>');
 
   var modal = document.getElementById('search-modal');
   var input = document.getElementById('search-input');
   var results = document.getElementById('search-results');
+
+  /* ── 본문 검색 ─────────────────────────────────────
+     본문 글자는 build.mjs 가 assets/data/search.js 로 모아 둡니다. 모든
+     페이지에서 받으면 무거우므로 검색창을 처음 열 때 한 번만 가져옵니다.
+     못 받아와도 제목·태그 검색은 그대로 됩니다.
+
+     본문에서 찾은 것은 제목으로 찾은 것 «아래» 에 따로, 다섯 개까지만
+     둡니다. 한데 섞으면 흔한 낱말 하나에 모든 글이 떠서, 찾던 제목이
+     오히려 안 보입니다.                                              */
+  var bodies = null, asked = false;
+  function loadBodies() {
+    if (asked) return;
+    asked = true;
+    var sc = document.createElement('script');
+    sc.src = ROOT + '/assets/data/search.js';
+    sc.onload = function () {
+      bodies = window.SEARCH || {};
+      if (!modal.hidden && input.value.trim()) render(input.value);
+    };
+    sc.onerror = function () { asked = false; };
+    document.head.appendChild(sc);
+  }
+  function bodyHits(s, shown) {
+    if (!bodies || s.length < 2) return [];
+    var out = [];
+    window.U.sortedPosts().forEach(function (p) {
+      var href = ROOT + '/posts/' + p.file, text = bodies[p.file] || '';
+      var at = text.toLowerCase().indexOf(s);
+      if (at < 0 || out.length >= 5) return;
+      if (shown.some(function (it) { return it.href === href; })) return;
+      var from = Math.max(0, at - 24), word = text.slice(at, at + s.length);
+      out.push({
+        t: p.title,
+        /* 글을 열면 그 낱말로 바로 내려갑니다 (지원하지 않는 브라우저는 글 맨 위).
+           '-' 는 이 문법에서 구분자라 따로 감춥니다.                        */
+        href: href + '#:~:text=' + encodeURIComponent(word).replace(/-/g, '%2D'),
+        snip: (from ? '…' : '') + window.U.esc(text.slice(from, at)) +
+              '<b>' + window.U.esc(word) + '</b>' +
+              window.U.esc(text.slice(at + s.length, at + s.length + 60)) + '…'
+      });
+    });
+    return out;
+  }
 
   var cursor = -1;
   function render(q) {
@@ -400,10 +445,16 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
       /* 한글 그대로도, 영문 자판 상태로 친 것도 찾습니다 */
       return window.U.matches(it.t + ' ' + it.s + ' ' + it.tags.join(' '), s);
     }).slice(0, 12);
-    results.innerHTML = hits.length
+    var deep = bodyHits(s, hits);
+    results.innerHTML = hits.length || deep.length
       ? hits.map(function (it) {
           return '<li><a class="plain" href="' + it.href + '"><span class="sr-t">' + window.U.mathify(it.t) +
                  '</span><span class="sr-s">' + it.s + '</span></a></li>';
+        }).join('') +
+        (deep.length ? '<li class="sr-head">본문에서</li>' : '') +
+        deep.map(function (it) {
+          return '<li><a class="plain sr-deep" href="' + it.href + '"><span class="sr-t">' +
+                 window.U.mathify(it.t) + '</span><span class="sr-snip">' + it.snip + '</span></a></li>';
         }).join('')
       : '<li class="sr-empty">결과 없음</li>';
     cursor = -1;
@@ -419,7 +470,10 @@ var SITE_MARK = '<svg class="site-mark" viewBox="-3.9 0 171.4 100" aria-hidden="
     var cur = items[cursor];
     if (cur) cur.scrollIntoView({ block: 'nearest' });
   }
-  function openSearch() { modal.hidden = false; input.value = ''; render(''); input.focus(); }
+  function openSearch() {
+    modal.hidden = false; input.value = ''; render(''); input.focus();
+    loadBodies();
+  }
   function closeSearch() { modal.hidden = true; }
 
   document.getElementById('open-search').addEventListener('click', openSearch);

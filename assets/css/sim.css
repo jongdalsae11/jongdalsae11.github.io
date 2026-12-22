@@ -116,7 +116,7 @@ html.sim-embed .sim-chrome { display: none; }
 }
 .sm-val { color: var(--soft); overflow-wrap: anywhere; min-width: 0; }
 .sm-val--hi { color: var(--point); }
-.sm-val--dim { color: var(--line); }
+.sm-val--dim { color: var(--faint); }
 
 /* ── 단계마다 «지금 하는 일» 을 한 문장으로 ── */
 .sm-say {
@@ -155,7 +155,7 @@ html.sim-embed .sim-chrome { display: none; }
   padding: 1px 2px;
   text-align: center;
   border-radius: 3px;
-  color: var(--line);
+  color: var(--faint);          /* 아직 안 읽은 글자 — --line 이면 바탕에 묻혀 안 보입니다 */
   border: 1px solid transparent;
 }
 .sm-chars .ch.done { color: var(--faint); }
@@ -250,7 +250,7 @@ html.sim-embed .sim-chrome { display: none; }
   margin: 0 0 12px;
   font-family: var(--mono);
   font-size: 0.7rem;
-  color: var(--line);
+  color: var(--faint);
 }
 .sm-phase span { padding: 2px 8px; border: 1px solid var(--line-soft); border-radius: 20px; }
 .sm-phase span.on { color: var(--point); border-color: color-mix(in srgb, var(--point) 50%, transparent); }

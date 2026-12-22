@@ -173,23 +173,25 @@ document.addEventListener('DOMContentLoaded', function () {
       return (p.links || []).indexOf(here) >= 0;
     });
 
-    function listOf(items, emptyMsg) {
-      if (!items.length) return '<li class="empty">' + emptyMsg + '</li>';
-      return items.map(function (p) {
+    function listOf(head, items) {
+      if (!items.length) return '';
+      return '<h2>' + head + '</h2><ul class="bl-list">' + items.map(function (p) {
         return '<li><a href="./' + p.file + '">' + U.mathify(p.title) + '</a>' +
           '<span class="bl-why">' + U.label(p.category) + ' · ' + U.dot(p.date) +
           (p.summary ? ' — ' + U.esc(p.summary) : '') + '</span></li>';
-      }).join('');
+      }).join('') + '</ul>';
     }
 
-    section.innerHTML =
-      '<h2>이 글이 인용한 글</h2>' +
-      '<ul class="bl-list">' + listOf(cites, '없음') + '</ul>' +
-      '<h2>이 글을 인용한 글</h2>' +
-      '<ul class="bl-list">' + listOf(citedBy,
-        '아직 없습니다. 다른 글의 links 에 이 파일을 넣으면 여기에 나타납니다.') + '</ul>' +
-      ((cites.length || citedBy.length)
-        ? '<h2>인용 관계</h2><div class="cite-graph" id="cite-graph"></div>' : '');
+    /* 없는 쪽은 제목째 그리지 않습니다. 예전에는 «다른 글의 links 에 이 파일을
+       넣으면 나타납니다» 라고 적어 두었는데, 읽는 사람이 볼 말이 아닙니다. */
+    if (!cites.length && !citedBy.length) {
+      section.remove();
+    } else {
+      section.innerHTML =
+        listOf('이 글이 인용한 글', cites) +
+        listOf('이 글을 인용한 글', citedBy) +
+        '<div class="cite-map"><h2>인용 관계</h2><div class="cite-graph" id="cite-graph"></div></div>';
+    }
 
     /* 미니 그래프 */
     var g = document.getElementById('cite-graph');

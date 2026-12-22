@@ -20,7 +20,7 @@
 }
 .g-hint {
   font-size: 0.7rem;
-  color: var(--line);
+  color: var(--faint);
 }
 .g-btn {
   margin-left: auto;
@@ -253,7 +253,7 @@ body.picking .g-canvas { cursor: crosshair; }
 .fl-list li button:hover { color: var(--mark); }
 .fl-list .fl-empty {
   display: block;
-  color: var(--line);
+  color: var(--faint);
   background: none;
   border: 1px dashed var(--line-soft);
   text-align: center;
@@ -266,7 +266,7 @@ body.picking .g-canvas { cursor: crosshair; }
 .flow-state--bad { color: var(--mark); }
 .fl-actions { display: flex; gap: 8px; }
 .fl-actions .g-btn { flex: 1 1 auto; text-align: center; }
-.fl-note { margin: 0; font-size: 0.66rem; color: var(--line); line-height: 1.6; }
+.fl-note { margin: 0; font-size: 0.66rem; color: var(--faint); line-height: 1.6; }
 .fl-note code { font-family: var(--mono); color: var(--faint); }
 
 /* ── 좁은 화면 ────────────────────────────────────── */
@@ -280,3 +280,22 @@ body.picking .g-canvas { cursor: crosshair; }
 /* 막대 안 작은 단추들 */
 .g-btn--sm { margin-left: 0; font-size: 0.7rem; padding: 4px 10px; }
 #btn-fit { margin-left: auto; }
+
+/* ── 좁은 화면: 지도 대신 읽는 순서 목록 ───────────── */
+.g-list { display: none; }
+@media (max-width: 720px) {
+  .g-list { display: block; }
+  .page--graph .lede, .g-bar, .g-wrap { display: none; }   /* 머리말은 «선» 을 설명하는 글이라 같이 */
+  .g-list h2 { margin: 0 0 0.4em; font-family: var(--sans); font-size: 0.82rem; font-weight: 400; color: var(--faint); }
+  .g-list ol, .g-list ul { margin: 0 0 2.4em; padding: 0; list-style: none; counter-reset: gl; }
+  .g-list li { position: relative; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+  .g-list ol li { padding-left: 28px; counter-increment: gl; }
+  .g-list ol li::before {
+    content: counter(gl);
+    position: absolute; left: 2px; top: 12px;
+    font-size: 0.86rem;
+    color: var(--mark);           /* 지도의 주황 선과 같은 뜻 — 읽는 순서 */
+  }
+  .g-list a { display: block; font-family: var(--serif); font-size: var(--read-size); color: var(--text); }
+  .g-list span { font-size: 0.78rem; color: var(--faint); }
+}

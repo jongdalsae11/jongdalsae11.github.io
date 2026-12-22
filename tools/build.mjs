@@ -6,7 +6,7 @@
    하는 일
      1. content.js 검사 — 중복 ref, 없는 파일, 날짜 형식, 고아 글
      2. sitemap.xml 생성
-     3. feed.xml (RSS) 생성
+     3. feed.xml (RSS) · assets/data/search.js (본문 검색 색인) 생성
      4. 각 글 HTML 의 <title>/description/og 태그를 content.js 기준으로 동기화
      5. 깨진 내부 링크 검사
 
@@ -208,6 +208,37 @@ for (const p of S.posts) {
 
   if (w(f, src)) changed.push(f);
 }
+
+/* ── 본문 검색 색인 ──────────────────────────────────
+   검색창(nav.js)이 처음 열릴 때 가져가는 «글 파일 → 본문 글자» 묶음입니다.
+   코드 블록은 뺍니다 — 미리보기 한 줄이 기호로 뒤덮여 읽을 수 없습니다.
+   수식은 제목과 같은 변환기로 풀어 씁니다.                            */
+const plainBody = (html) => {
+  const from = html.indexOf('<div class="post-body">');
+  const to = html.indexOf('<section class="backlinks"', from);
+  if (from < 0 || to < 0) return '';
+  return mp(html.slice(from, to)
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(script|style|pre|svg)\b[\s\S]*?<\/\1>/g, ' ')
+      /* 문장 안 태그는 그냥 떼고, 나머지는 빈칸으로 — 안 그러면
+         «<b>극한</b>값» 이 «극한 값» 이 되어 검색에 안 걸립니다 */
+      .replace(/<\/?(a|b|i|em|strong|code|sup|sub)\b[^>]*>/g, '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'))
+    .replace(/\s+/g, ' ').trim();
+};
+const texts = {};
+for (const p of S.posts) {
+  const f = 'posts/' + p.file;
+  if (fs.existsSync(path.join(ROOT, f))) texts[p.file] = plainBody(r(f));
+}
+for (const [f, t] of Object.entries(texts))
+  if (!t) notes.push(`본문 검색에 넣을 글자를 찾지 못함: posts/${f}`);
+if (w('assets/data/search.js',
+  '/* 자동 생성 — tools/build.mjs 가 만듭니다. 손으로 고치지 마세요. */\n' +
+  'window.SEARCH = ' + JSON.stringify(texts, null, 1) + ';\n'))
+  changed.push('assets/data/search.js');
 
 /* ── 5. 캐시 무효화 ──────────────────────────────────
    CSS/JS 를 고쳐도 브라우저가 옛 파일을 계속 쓰는 문제를 막습니다.

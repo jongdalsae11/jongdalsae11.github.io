@@ -96,7 +96,7 @@ node tools/build.mjs --check  # 점검만 (파일 안 고침)
 | 글끼리 연결(백링크) | 본문에 `[[글 제목]]` — `links` 는 저장할 때 자동 수집 |
 | 링크 이름 바꾸기 | `[[글 제목\|보이는 이름]]` — 수식도 넣을 수 있음 |
 | 이름 바꾸기 | `assets/js/nav.js` 의 `SITE_NAME` |
-| 저지 등급 | `about.html` 의 `data-solvedac` · `data-cf` 핸들 (등급은 API 자동) |
+| 저지 등급 | `about.html` — 백준은 패널 그림 주소의 `boj=` 핸들, Codeforces 는 `data-cf` 핸들 (둘 다 자동) |
 | 전체 색 바꾸기 | `assets/css/base.css` 의 `:root` (흰색·먹 두 벌) |
 | 밝게 / 먹 | 상단바 오른쪽 단추 |
 | 글자 크기 (방문자) | 상단바 «가 가 가» |
