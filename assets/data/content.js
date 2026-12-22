@@ -124,7 +124,7 @@ window.SITE = {
 
     { title: '이 사이트에 글 쓰는 법 — 기능 전부 설명',
       file: '2026-08-17-writing-guide.html', category: 'essay/guide',
-      date: '2026-08-17', tags: ['가이드', '사용법'], pinned: true,
+      date: '2026-08-17', tags: ['가이드', '사용법'],
       links: [],
       summary: '코드블록·수식·이미지·여백주석·인용까지, 이 사이트의 모든 기능을 예제와 함께 정리한 글.' }
   ],

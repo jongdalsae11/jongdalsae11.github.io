@@ -39,6 +39,30 @@
   var MOVED_KEY = 'graph-moved';
 
   /* ══════════════════════════════════════════════════
+     0. 좁은 화면 — 지도 대신 목록
+     ══════════════════════════════════════════════════
+     휴대폰 폭에 지도를 맞추면 글자가 5px 도 안 되어 읽을 수 없고, 크게 두면
+     손가락으로 밀며 찾아야 합니다. 거기서 필요한 것은 «무엇부터 읽나» 뿐이라
+     읽는 순서를 그대로 적습니다. 어느 쪽을 보일지는 graph.css 가 정합니다. */
+  (function () {
+    var box = document.getElementById('graph-list');
+    if (!box) return;
+    var used = {};
+    function item(p) {
+      return '<li><a class="plain" href="' + ROOT + '/posts/' + p.file + '">' +
+        U.mathify(p.title) + '</a><span>' + U.esc(U.label(p.category)) + ' · ' + U.dot(p.date) + '</span></li>';
+    }
+    var html = U.flows().map(function (f) {
+      var ps = f.posts.map(U.postByFile).filter(Boolean);
+      ps.forEach(function (p) { used[p.file] = true; });
+      return '<h2>' + U.esc(f.label || f.id) + '</h2><ol>' + ps.map(item).join('') + '</ol>';
+    }).join('');
+    var rest = U.sortedPosts().filter(function (p) { return !used[p.file]; });
+    if (rest.length) html += '<h2>그 밖의 글</h2><ul>' + rest.map(item).join('') + '</ul>';
+    box.innerHTML = html;
+  }());
+
+  /* ══════════════════════════════════════════════════
      1. 배치
      ══════════════════════════════════════════════════ */
   var moved = {};
@@ -520,6 +544,10 @@
   }
 
   window.addEventListener('resize', function () { if (!fitted) fit(); });
+  /* 목록이던 화면이 넓어지면(휴대폰을 눕히거나 창을 키우면) 그때 다시 맞춥니다.
+     지도가 숨어 있는 동안에는 폭이 0 이라 자리를 잴 수 없었습니다.        */
+  var NARROW = window.matchMedia('(max-width: 720px)');
+  if (NARROW.addEventListener) NARROW.addEventListener('change', function () { fit(); });
 
   /* ══════════════════════════════════════════════════
      4. 흐름 편집

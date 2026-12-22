@@ -282,6 +282,24 @@
 .search-results a:hover { background: var(--surface-2); }
 .sr-t { font-size: 0.88rem; }
 .sr-s { font-family: var(--mono); font-size: 0.66rem; color: var(--faint); white-space: nowrap; }
+/* 본문에서 찾은 것 — 제목으로 찾은 것과 섞이지 않게 아래에 따로 */
+.sr-head {
+  margin-top: 6px;
+  padding: 10px 12px 4px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+.sr-head:first-child { margin-top: 0; border-top: 0; }
+.search-results a.sr-deep { display: block; }
+.sr-snip {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--faint);
+}
+.sr-snip b { font-weight: 600; color: var(--point); }
 .sr-empty { padding: 16px; color: var(--faint); font-size: 0.85rem; text-align: center; }
 
 /* ── 코드 들여쓰기 가이드 ─────────────────────────── */
@@ -845,3 +863,13 @@ figcaption .fig-no {
   font-style: italic;
   letter-spacing: 0.01em;
 }
+
+/* ── 이력: 온라인 저지 ────────────────────────────── */
+.judge { margin: 0 0 1.6em; }
+.judge h3 { margin: 0 0 0.6em; font-family: var(--sans); font-size: 0.86rem; font-weight: 500; color: var(--soft); }
+.judge p { margin: 0; }
+.judge .rating { margin-left: 0.8em; }
+.judge-panel { display: inline-block; }
+.judge-panel img { display: block; max-width: 100%; height: auto; }
+/* 바깥 링크 표시(↗)는 그림 옆에 혼자 떠 보여서 뺍니다 */
+main a.judge-panel[href^="http"]::after { content: none; }

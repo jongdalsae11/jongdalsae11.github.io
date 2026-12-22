@@ -21,7 +21,11 @@
      마루 부리로 넘어갑니다 — 순서가 곧 «라틴 먼저, 한글은 다음» 입니다.
      수식은 KaTeX(Computer Modern) 그대로 두어 본문과 구분합니다.     */
   --serif: 'Source Serif 4', 'MaruBuri', 'Noto Serif KR', Georgia, serif;
-  --mono:  'Fira Code', 'JetBrains Mono', ui-monospace, monospace;
+  /* Fira Code 에는 한글이 없습니다. 뒤에 한글 글꼴을 적어 두지 않으면
+     윈도우에서 굴림체로 떨어져, 표 머리글·글 지도·시뮬레이션의 한글이
+     도트로 깨져 보였습니다. 영문 고정폭을 먼저 다 적고 그다음이 한글입니다. */
+  --mono:  'Fira Code', 'JetBrains Mono', Consolas, Menlo, 'NanumSquareNeo',
+           ui-monospace, monospace;
 
   /* ── 읽는 글자 크기 ─────────────────────────────
      글 본문 · 글 제목 · 홈 소개 · 목록의 글 제목이 전부 이 값을 따라갑니다.
@@ -62,7 +66,7 @@
   --line:      #d4d4d4;   /* 테두리 */
   --line-soft: #e8e8e8;   /* 더 옅은 실선 */
   --soft:      #555555;   /* 보조 글자 */
-  --faint:     #808080;   /* 흐린 메타 글자 */
+  --faint:     #707070;   /* 흐린 메타 글자 — 바탕과 명암비 4.5 를 지킵니다 (날짜·분류가 안 읽혔습니다) */
 
   /* ── 강조 ──────────────────────────────────────
      꾸밈으로 쓰는 색은 하늘색 하나뿐입니다. 주황(--mark)은 «뜻» 이 있는
@@ -133,7 +137,7 @@
   --line:      #3e3a33;
   --line-soft: #2e2c27;
   --soft:      #aaa497;
-  --faint:     #77726a;
+  --faint:     #918b80;   /* 여기도 명암비 4.5 이상 */
 
   --point:       #7cc0ea;
   --point-hover: #96cdef;
@@ -347,7 +351,7 @@ blockquote {
     --point: #0b6; --note: #639; --mark: #a50;
   }
   body { background: #fff !important; color: #111; font-size: 11pt; }
-  .sidebar, .topbar, .rail, .nav-fab, .nav-backdrop, .search-modal,
+  .sidebar, .topbar, .rail, .nav-backdrop, .search-modal,
   .sel-btn, .sheet, .sn-pop, .cb-copy, .cb-expand, .post-nav, .heat-tip { display: none !important; }
   main, footer { margin-left: 0 !important; padding: 0 !important; }
   .page--post { display: block !important; max-width: none !important; }
